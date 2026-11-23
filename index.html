@@ -1233,37 +1233,52 @@ window.addEventListener("beforeunload", () => {
 });
 
 </script>
-  <!-- ===== DUA PAGE ADD-ON: paste this whole block right before </body> (after your old </script>) ===== -->
+<!-- ===== DUA PAGE ADD-ON v2: paste this whole block right before </body> (after your old </script>) ===== -->
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap');
 /* hide the old lock screen at first; the door button shows it */
 #lockScreen{display:none}
-#duaPage{position:fixed;inset:0;z-index:50;background:linear-gradient(160deg,#0f1b1a,#14262a 60%,#1b2a22);color:#eef6f0;display:flex;flex-direction:column;align-items:center;font-family:Poppins,sans-serif}
+#duaPage{position:fixed;inset:0;z-index:50;color:#f3efe6;display:flex;flex-direction:column;align-items:center;font-family:Poppins,sans-serif;
+  background:radial-gradient(circle at 15% 0%,rgba(230,194,122,.14),transparent 45%),radial-gradient(circle at 100% 100%,rgba(79,209,165,.12),transparent 45%),linear-gradient(165deg,#0a1620,#0d2230 55%,#10281f)}
 .dpWrap{width:100%;max-width:640px;height:100%;display:flex;flex-direction:column}
-.dpHead{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid rgba(255,255,255,.1)}
-.dpHead h1{margin:0;font-size:18px;font-weight:600}
-.dpDoor{padding:8px 16px;border-radius:12px;background:#1f3a35;color:#d8f3e6;font-weight:600;font-size:13px;border:1px solid #2f5a50;animation:doorGlow 3.2s ease-in-out infinite}
-@keyframes doorGlow{0%,100%{box-shadow:0 0 0 rgba(120,230,190,0)}50%{box-shadow:0 0 14px rgba(120,230,190,.55)}}
-.dpTabs{display:flex;gap:8px;padding:12px 18px}
-.dpTabs button{flex:1;padding:9px;border-radius:12px;background:#1a2c2c;color:#b9d6cb;font-size:13px;border:1px solid #2b4642}
-.dpTabs button.on{background:#2e7d62;color:#fff;border-color:#49b08c}
-#dpList{flex:1;overflow-y:auto;padding:6px 18px 90px;display:flex;flex-direction:column;gap:14px}
-.dpCard{padding:18px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
-.dpCard h3{margin:0 0 10px;font-size:14px;color:#9fe0c4;font-weight:600}
-.dpText{font-size:19px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
-.dpSrc{margin-top:8px;font-size:11px;opacity:.65}
-.dpFoot{display:flex;justify-content:flex-end;margin-top:6px}
-.dpFav{background:none;font-size:22px;color:#8fa9a0;padding:4px 8px}
-.dpFav.on{color:#ff5f7e}
-.dpEmpty{text-align:center;opacity:.6;font-size:13px;margin:40px 0}
-#dpAdd{position:fixed;right:max(18px,calc(50% - 302px));bottom:22px;display:none;padding:13px 20px;border-radius:30px;background:#2e7d62;color:#fff;font-weight:600;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
-#dpEditor{display:none;position:fixed;inset:0;z-index:60;background:rgba(5,12,10,.8);align-items:center;justify-content:center;padding:20px}
-.dpBox{width:100%;max-width:400px;padding:22px;border-radius:20px;background:#16282a;border:1px solid #2f5a50}
-.dpBox h3{margin:0 0 12px}
-.dpBox input,.dpBox textarea{width:100%;margin-bottom:10px;padding:12px;border-radius:12px;border:1px solid #2f5a50;background:#0f1d1e;color:#fff;font-family:inherit;font-size:14px;letter-spacing:0;text-align:left;outline:none}
+.dpHead{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid rgba(230,194,122,.18)}
+.dpHead h1{margin:0;font-size:19px;font-weight:600;color:#f0d9a0;letter-spacing:.3px}
+.dpDoor{padding:8px 16px;border-radius:12px;background:linear-gradient(135deg,#e6c27a,#c99a3c);color:#2a1d05;font-weight:700;font-size:13px;animation:doorGlow 3.2s ease-in-out infinite}
+@keyframes doorGlow{0%,100%{box-shadow:0 0 0 rgba(230,194,122,0)}50%{box-shadow:0 0 16px rgba(230,194,122,.6)}}
+.dpTabs{display:flex;gap:8px;padding:12px 18px 6px}
+.dpTabs button{flex:1;padding:9px;border-radius:12px;background:rgba(255,255,255,.06);color:#c9d6d3;font-size:13px;border:1px solid rgba(255,255,255,.1)}
+.dpTabs button.on{background:linear-gradient(135deg,#2fa57f,#1f7a60);color:#fff;border-color:#4fd1a5}
+.dpChips{display:flex;gap:7px;padding:6px 18px 10px;overflow-x:auto;scrollbar-width:none}
+.dpChips::-webkit-scrollbar{display:none}
+.dpChip{flex:none;padding:6px 13px;border-radius:20px;background:rgba(255,255,255,.05);color:#b9c8c6;font-size:12px;border:1px solid rgba(255,255,255,.1)}
+.dpChip.on{background:var(--c,#4fd1a5);color:#10201c;font-weight:600;border-color:transparent}
+#dpList{flex:1;overflow-y:auto;padding:6px 18px 100px;display:flex;flex-direction:column;gap:14px}
+.dpCard{padding:18px;border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.1);border-top:3px solid var(--c);box-shadow:0 6px 22px rgba(0,0,0,.25)}
+.dpBadge{display:inline-block;padding:3px 11px;border-radius:20px;font-size:11px;font-weight:600;background:var(--c);color:#10201c;margin-bottom:8px}
+.dpCard h3{margin:0 0 10px;font-size:15px;color:#f0d9a0;font-weight:600}
+.dpText{font-family:Amiri,"Noto Naskh Arabic",serif;font-size:24px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere;text-align:right;color:#fffaf0}
+.dpTr{margin-top:10px;padding:11px 13px;border-radius:12px;background:rgba(0,0,0,.22);border-left:3px solid var(--c);font-size:13.5px;line-height:1.7;color:#d9e4e1;white-space:pre-wrap;overflow-wrap:anywhere}
+.dpTr b{display:block;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--c);margin-bottom:3px}
+.dpSrc{margin-top:10px;font-size:11px;color:#9fb3b0}
+.dpFoot{display:flex;justify-content:flex-end;margin-top:4px}
+.dpFav{background:none;font-size:23px;color:#7f9794;padding:4px 8px}
+.dpFav.on{color:#ff6b8a}
+.dpEmpty{text-align:center;color:#9fb3b0;font-size:13px;margin:50px 20px;line-height:1.8}
+#dpAdd{position:fixed;right:max(18px,calc(50% - 302px));bottom:22px;display:none;padding:13px 22px;border-radius:30px;background:linear-gradient(135deg,#e6c27a,#c99a3c);color:#2a1d05;font-weight:700;font-size:14px;box-shadow:0 6px 22px rgba(0,0,0,.45)}
+#dpEditor{display:none;position:fixed;inset:0;z-index:60;background:rgba(4,10,14,.82);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px}
+.dpBox{width:100%;max-width:420px;max-height:92vh;overflow-y:auto;padding:22px;border-radius:22px;background:linear-gradient(160deg,#12303a,#0f2229);border:1px solid rgba(230,194,122,.4)}
+.dpBox h3{margin:0 0 14px;color:#f0d9a0}
+.dpBox label{display:block;font-size:11px;color:#9fb3b0;margin:2px 2px 5px}
+.dpBox input,.dpBox textarea{width:100%;margin-bottom:11px;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.28);color:#fff;font-family:inherit;font-size:14px;letter-spacing:0;text-align:left;outline:none}
+.dpBox input:focus,.dpBox textarea:focus{border-color:#e6c27a;box-shadow:none}
 .dpBox textarea{resize:none}
-.dpBox .row{display:flex;gap:8px}
-.dpBox .row button{flex:1;padding:12px;border-radius:12px;background:#2e7d62;color:#fff;font-weight:600}
-.dpBox .row button.gray{background:#24393a}
+.dpBox textarea.ar{font-family:Amiri,serif;font-size:20px;text-align:right;line-height:1.8}
+.dpTypes{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:12px}
+.dpTypes button{padding:10px 2px;border-radius:12px;background:rgba(255,255,255,.06);color:#cfdad7;font-size:12px;border:1px solid rgba(255,255,255,.1)}
+.dpTypes button.on{background:var(--c);color:#10201c;font-weight:700;border-color:transparent}
+.dpBox .row{display:flex;gap:8px;margin-top:4px}
+.dpBox .row button{flex:1;padding:12px;border-radius:12px;background:linear-gradient(135deg,#2fa57f,#1f7a60);color:#fff;font-weight:600}
+.dpBox .row button.gray{background:rgba(255,255,255,.1)}
 .lockBtn.duaBtn{margin-right:8px}
 </style>
 
@@ -1277,17 +1292,25 @@ window.addEventListener("beforeunload", () => {
       <button id="dpTabAll" class="on">All</button>
       <button id="dpTabFav">❤️ Favourites</button>
     </div>
+    <div class="dpChips" id="dpChips"></div>
     <div id="dpList"></div>
   </div>
-  <button id="dpAdd">+ Add dua</button>
+  <button id="dpAdd">+ Add</button>
 </div>
 
 <div id="dpEditor">
   <div class="dpBox">
-    <h3>Add a dua 🤲</h3>
-    <input id="dpTitle" maxlength="80" placeholder="Title (e.g. Dua for knowledge)">
-    <textarea id="dpBody" rows="5" maxlength="1500" placeholder="Dua text (Arabic / Urdu / English)"></textarea>
-    <input id="dpSource" maxlength="80" placeholder="Source (optional)">
+    <h3>Add new 🤲</h3>
+    <label>Type</label>
+    <div class="dpTypes" id="dpTypes"></div>
+    <label>Title</label>
+    <input id="dpTitle" maxlength="80" placeholder="e.g. Dua for ease">
+    <label>Arabic / main text</label>
+    <textarea id="dpBody" class="ar" rows="4" maxlength="1500" dir="auto" placeholder="Write the dua / hadees here"></textarea>
+    <label>Tarjuma (translation) – optional</label>
+    <textarea id="dpTr" rows="3" maxlength="1500" placeholder="Urdu / English meaning"></textarea>
+    <label>Source – optional</label>
+    <input id="dpSource" maxlength="100" placeholder="e.g. Surah Ta-Ha 20:25 / Sahih Bukhari">
     <div class="row"><button class="gray" id="dpCancel">Cancel</button><button id="dpSave">Save</button></div>
   </div>
 </div>
@@ -1299,31 +1322,33 @@ import { getFirestore, collection, addDoc, query, where, onSnapshot, serverTimes
 
 const $ = (id) => document.getElementById(id);
 const app = getApp(), auth = getAuth(app), db = getFirestore(app);
-const ref = collection(db, "mrPagalMessages");   /* same collection; duas have no createdAt so chat never shows them */
+const ref = collection(db, "mrPagalMessages");   /* same collection; these docs have no createdAt so chat never shows them */
 const OLD_TITLE = document.title;
 document.title = "Daily Duas 🤲";
 
-let uid = null, unlocked = false, tab = "all";
-let userDuas = [], favSet = new Set();
-onAuthStateChanged(auth, (u) => { if (u) { uid = u.uid; start(); } });
+/* types: add more here any time */
+const TYPES = {
+  dua:    { label: "Dua",    icon: "🤲", color: "#4fd1a5" },
+  hadees: { label: "Hadees", icon: "📜", color: "#e6c27a" },
+  ayat:   { label: "Ayat",   icon: "📖", color: "#7cc4ff" },
+  zikr:   { label: "Zikr",   icon: "📿", color: "#f29bbd" }
+};
+const typeOf = (k) => TYPES[k] || TYPES.dua;
 
-/* starter duas (please verify the Arabic yourself) */
-const STARTERS = [
-  { id: "s1", title: "Dua for this world and the next", text: "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ", source: "Surah Al-Baqarah 2:201" },
-  { id: "s2", title: "Dua for knowledge", text: "رَبِّ زِدْنِي عِلْمًا", source: "Surah Ta-Ha 20:114" },
-  { id: "s3", title: "Dua for ease", text: "رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي", source: "Surah Ta-Ha 20:25-26" }
-];
+let uid = null, unlocked = false, tab = "all", filter = "all", newType = "dua";
+let items = [], favSet = new Set();
+onAuthStateChanged(auth, (u) => { if (u) { uid = u.uid; start(); } });
 
 let started = false;
 function start() {
   if (started) return; started = true;
   onSnapshot(query(ref, where("isDua", "==", true)), (snap) => {
-    userDuas = [];
+    items = [];
     snap.forEach((d) => {
       const x = d.data({ serverTimestamps: "estimate" });
-      if (x.text) userDuas.push({ id: d.id, title: x.title || "", text: x.text, source: x.source || "", t: x.savedAt && x.savedAt.toMillis ? x.savedAt.toMillis() : Date.now() });
+      if (x.text) items.push({ id: d.id, type: x.type || "dua", title: x.title || "", text: x.text, tr: x.translation || "", source: x.source || "", t: x.savedAt && x.savedAt.toMillis ? x.savedAt.toMillis() : Date.now() });
     });
-    userDuas.sort((a, b) => b.t - a.t);
+    items.sort((a, b) => b.t - a.t);
     render();
   }, (e) => console.error("Dua listener:", e));
   onSnapshot(query(ref, where("isDuaFav", "==", true)), (snap) => {
@@ -1339,23 +1364,49 @@ function start() {
   }, (e) => console.error("Fav listener:", e));
 }
 
+function renderChips() {
+  const box = $("dpChips"); box.innerHTML = "";
+  const all = document.createElement("button");
+  all.className = "dpChip" + (filter === "all" ? " on" : "");
+  all.textContent = "Everything";
+  all.onclick = () => { filter = "all"; render(); };
+  box.appendChild(all);
+  Object.keys(TYPES).forEach((k) => {
+    const b = document.createElement("button");
+    b.className = "dpChip" + (filter === k ? " on" : "");
+    b.style.setProperty("--c", TYPES[k].color);
+    b.textContent = TYPES[k].icon + " " + TYPES[k].label;
+    b.onclick = () => { filter = k; render(); };
+    box.appendChild(b);
+  });
+}
+
 function render() {
+  renderChips();
   const box = $("dpList");
   box.innerHTML = "";
-  let list = userDuas.concat(STARTERS);
+  let list = items.slice();
   if (tab === "fav") list = list.filter((d) => favSet.has(d.id));
+  if (filter !== "all") list = list.filter((d) => d.type === filter);
   if (!list.length) {
     const e = document.createElement("div");
     e.className = "dpEmpty";
-    e.textContent = tab === "fav" ? "No favourites yet. Tap the heart on a dua ❤️" : "No duas yet.";
+    e.textContent = tab === "fav" ? "No favourites yet. Tap the heart on any card ❤️" : (items.length ? "Nothing in this type yet." : "Nothing here yet 🤲");
     box.appendChild(e);
     return;
   }
   list.forEach((d) => {
-    const c = document.createElement("div"); c.className = "dpCard";
+    const ty = typeOf(d.type);
+    const c = document.createElement("div"); c.className = "dpCard"; c.style.setProperty("--c", ty.color);
+    const bd = document.createElement("span"); bd.className = "dpBadge"; bd.textContent = ty.icon + " " + ty.label; c.appendChild(bd);
     if (d.title) { const h = document.createElement("h3"); h.textContent = d.title; c.appendChild(h); }
-    const t = document.createElement("div"); t.className = "dpText"; t.textContent = d.text; c.appendChild(t);
-    if (d.source) { const s = document.createElement("div"); s.className = "dpSrc"; s.textContent = d.source; c.appendChild(s); }
+    const t = document.createElement("div"); t.className = "dpText"; t.setAttribute("dir", "auto"); t.textContent = d.text; c.appendChild(t);
+    if (d.tr) {
+      const tr = document.createElement("div"); tr.className = "dpTr";
+      const lb = document.createElement("b"); lb.textContent = "Tarjuma";
+      tr.appendChild(lb); tr.appendChild(document.createTextNode(d.tr)); c.appendChild(tr);
+    }
+    if (d.source) { const s = document.createElement("div"); s.className = "dpSrc"; s.textContent = "📚 " + d.source; c.appendChild(s); }
     const f = document.createElement("div"); f.className = "dpFoot";
     const b = document.createElement("button");
     const on = favSet.has(d.id);
@@ -1397,10 +1448,10 @@ new MutationObserver(() => {
     const b = document.createElement("button");
     b.className = "lockBtn duaBtn"; b.textContent = "🤲 Duas";
     b.onclick = () => openDuaPage();
-    lockBtn.parentNode.insertBefore(b, lockBtn);
     const wrap = document.createElement("div");
     wrap.style.cssText = "display:flex;align-items:center";
-    lockBtn.parentNode.insertBefore(wrap, b); wrap.appendChild(b); wrap.appendChild(lockBtn);
+    lockBtn.parentNode.insertBefore(wrap, lockBtn);
+    wrap.appendChild(b); wrap.appendChild(lockBtn);
   }
 }).observe(chat, { attributes: true, attributeFilter: ["style"] });
 
@@ -1411,24 +1462,39 @@ function openDuaPage() {
   $("duaPage").style.display = "flex";
 }
 
-/* add dua (only after unlocking) */
-$("dpAdd").onclick = () => { if (unlocked) $("dpEditor").style.display = "flex"; };
+/* editor (only after unlocking) */
+function paintTypes() {
+  const box = $("dpTypes"); box.innerHTML = "";
+  Object.keys(TYPES).forEach((k) => {
+    const b = document.createElement("button");
+    b.className = newType === k ? "on" : "";
+    b.style.setProperty("--c", TYPES[k].color);
+    b.textContent = TYPES[k].icon + " " + TYPES[k].label;
+    b.onclick = () => { newType = k; paintTypes(); };
+    box.appendChild(b);
+  });
+}
+$("dpAdd").onclick = () => { if (unlocked) { paintTypes(); $("dpEditor").style.display = "flex"; } };
 $("dpCancel").onclick = () => { $("dpEditor").style.display = "none"; };
 $("dpSave").onclick = async () => {
   if (!unlocked || !uid) return;
   const text = $("dpBody").value.trim();
-  if (!text) { alert("Write the dua text first 🤲"); return; }
+  if (!text) { alert("Write the main text first 🤲"); return; }
   const btn = $("dpSave"); btn.disabled = true;
   try {
-    await addDoc(ref, { isDua: true, title: $("dpTitle").value.trim(), text: text, source: $("dpSource").value.trim(), senderId: uid, savedAt: serverTimestamp() });
-    $("dpTitle").value = ""; $("dpBody").value = ""; $("dpSource").value = "";
+    await addDoc(ref, {
+      isDua: true, type: newType, title: $("dpTitle").value.trim(), text: text,
+      translation: $("dpTr").value.trim(), source: $("dpSource").value.trim(),
+      senderId: uid, savedAt: serverTimestamp()
+    });
+    ["dpTitle", "dpBody", "dpTr", "dpSource"].forEach((i) => { $(i).value = ""; });
     $("dpEditor").style.display = "none";
-  } catch (e) { console.error("Dua save error:", e); alert("Couldn’t save the dua. Please try again."); }
+  } catch (e) { console.error("Save error:", e); alert("Couldn’t save. Please try again."); }
   finally { btn.disabled = false; }
 };
 
 render();
 </script>
-<!-- ===== END DUA PAGE ADD-ON ===== -->
+<!-- ===== END DUA PAGE ADD-ON v2 ===== -->
 </body>
 </html>
