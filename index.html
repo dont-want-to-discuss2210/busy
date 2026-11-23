@@ -1233,5 +1233,202 @@ window.addEventListener("beforeunload", () => {
 });
 
 </script>
+  <!-- ===== DUA PAGE ADD-ON: paste this whole block right before </body> (after your old </script>) ===== -->
+<style>
+/* hide the old lock screen at first; the door button shows it */
+#lockScreen{display:none}
+#duaPage{position:fixed;inset:0;z-index:50;background:linear-gradient(160deg,#0f1b1a,#14262a 60%,#1b2a22);color:#eef6f0;display:flex;flex-direction:column;align-items:center;font-family:Poppins,sans-serif}
+.dpWrap{width:100%;max-width:640px;height:100%;display:flex;flex-direction:column}
+.dpHead{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid rgba(255,255,255,.1)}
+.dpHead h1{margin:0;font-size:18px;font-weight:600}
+.dpDoor{padding:8px 16px;border-radius:12px;background:#1f3a35;color:#d8f3e6;font-weight:600;font-size:13px;border:1px solid #2f5a50;animation:doorGlow 3.2s ease-in-out infinite}
+@keyframes doorGlow{0%,100%{box-shadow:0 0 0 rgba(120,230,190,0)}50%{box-shadow:0 0 14px rgba(120,230,190,.55)}}
+.dpTabs{display:flex;gap:8px;padding:12px 18px}
+.dpTabs button{flex:1;padding:9px;border-radius:12px;background:#1a2c2c;color:#b9d6cb;font-size:13px;border:1px solid #2b4642}
+.dpTabs button.on{background:#2e7d62;color:#fff;border-color:#49b08c}
+#dpList{flex:1;overflow-y:auto;padding:6px 18px 90px;display:flex;flex-direction:column;gap:14px}
+.dpCard{padding:18px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.dpCard h3{margin:0 0 10px;font-size:14px;color:#9fe0c4;font-weight:600}
+.dpText{font-size:19px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.dpSrc{margin-top:8px;font-size:11px;opacity:.65}
+.dpFoot{display:flex;justify-content:flex-end;margin-top:6px}
+.dpFav{background:none;font-size:22px;color:#8fa9a0;padding:4px 8px}
+.dpFav.on{color:#ff5f7e}
+.dpEmpty{text-align:center;opacity:.6;font-size:13px;margin:40px 0}
+#dpAdd{position:fixed;right:max(18px,calc(50% - 302px));bottom:22px;display:none;padding:13px 20px;border-radius:30px;background:#2e7d62;color:#fff;font-weight:600;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#dpEditor{display:none;position:fixed;inset:0;z-index:60;background:rgba(5,12,10,.8);align-items:center;justify-content:center;padding:20px}
+.dpBox{width:100%;max-width:400px;padding:22px;border-radius:20px;background:#16282a;border:1px solid #2f5a50}
+.dpBox h3{margin:0 0 12px}
+.dpBox input,.dpBox textarea{width:100%;margin-bottom:10px;padding:12px;border-radius:12px;border:1px solid #2f5a50;background:#0f1d1e;color:#fff;font-family:inherit;font-size:14px;letter-spacing:0;text-align:left;outline:none}
+.dpBox textarea{resize:none}
+.dpBox .row{display:flex;gap:8px}
+.dpBox .row button{flex:1;padding:12px;border-radius:12px;background:#2e7d62;color:#fff;font-weight:600}
+.dpBox .row button.gray{background:#24393a}
+.lockBtn.duaBtn{margin-right:8px}
+</style>
+
+<div id="duaPage">
+  <div class="dpWrap">
+    <div class="dpHead">
+      <h1>🤲 Daily Duas</h1>
+      <button class="dpDoor" id="dpDoor" aria-label="TA">🚪 TA</button>
+    </div>
+    <div class="dpTabs">
+      <button id="dpTabAll" class="on">All</button>
+      <button id="dpTabFav">❤️ Favourites</button>
+    </div>
+    <div id="dpList"></div>
+  </div>
+  <button id="dpAdd">+ Add dua</button>
+</div>
+
+<div id="dpEditor">
+  <div class="dpBox">
+    <h3>Add a dua 🤲</h3>
+    <input id="dpTitle" maxlength="80" placeholder="Title (e.g. Dua for knowledge)">
+    <textarea id="dpBody" rows="5" maxlength="1500" placeholder="Dua text (Arabic / Urdu / English)"></textarea>
+    <input id="dpSource" maxlength="80" placeholder="Source (optional)">
+    <div class="row"><button class="gray" id="dpCancel">Cancel</button><button id="dpSave">Save</button></div>
+  </div>
+</div>
+
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, query, where, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+const $ = (id) => document.getElementById(id);
+const app = getApp(), auth = getAuth(app), db = getFirestore(app);
+const ref = collection(db, "mrPagalMessages");   /* same collection; duas have no createdAt so chat never shows them */
+const OLD_TITLE = document.title;
+document.title = "Daily Duas 🤲";
+
+let uid = null, unlocked = false, tab = "all";
+let userDuas = [], favSet = new Set();
+onAuthStateChanged(auth, (u) => { if (u) { uid = u.uid; start(); } });
+
+/* starter duas (please verify the Arabic yourself) */
+const STARTERS = [
+  { id: "s1", title: "Dua for this world and the next", text: "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ", source: "Surah Al-Baqarah 2:201" },
+  { id: "s2", title: "Dua for knowledge", text: "رَبِّ زِدْنِي عِلْمًا", source: "Surah Ta-Ha 20:114" },
+  { id: "s3", title: "Dua for ease", text: "رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي", source: "Surah Ta-Ha 20:25-26" }
+];
+
+let started = false;
+function start() {
+  if (started) return; started = true;
+  onSnapshot(query(ref, where("isDua", "==", true)), (snap) => {
+    userDuas = [];
+    snap.forEach((d) => {
+      const x = d.data({ serverTimestamps: "estimate" });
+      if (x.text) userDuas.push({ id: d.id, title: x.title || "", text: x.text, source: x.source || "", t: x.savedAt && x.savedAt.toMillis ? x.savedAt.toMillis() : Date.now() });
+    });
+    userDuas.sort((a, b) => b.t - a.t);
+    render();
+  }, (e) => console.error("Dua listener:", e));
+  onSnapshot(query(ref, where("isDuaFav", "==", true)), (snap) => {
+    const latest = {};
+    snap.forEach((d) => {
+      const x = d.data({ serverTimestamps: "estimate" });
+      if (x.senderId !== uid || !x.duaId) return;
+      const t = x.at && x.at.toMillis ? x.at.toMillis() : Date.now();
+      if (!latest[x.duaId] || t >= latest[x.duaId].t) latest[x.duaId] = { t: t, fav: !!x.fav };
+    });
+    favSet = new Set(Object.keys(latest).filter((k) => latest[k].fav));
+    render();
+  }, (e) => console.error("Fav listener:", e));
+}
+
+function render() {
+  const box = $("dpList");
+  box.innerHTML = "";
+  let list = userDuas.concat(STARTERS);
+  if (tab === "fav") list = list.filter((d) => favSet.has(d.id));
+  if (!list.length) {
+    const e = document.createElement("div");
+    e.className = "dpEmpty";
+    e.textContent = tab === "fav" ? "No favourites yet. Tap the heart on a dua ❤️" : "No duas yet.";
+    box.appendChild(e);
+    return;
+  }
+  list.forEach((d) => {
+    const c = document.createElement("div"); c.className = "dpCard";
+    if (d.title) { const h = document.createElement("h3"); h.textContent = d.title; c.appendChild(h); }
+    const t = document.createElement("div"); t.className = "dpText"; t.textContent = d.text; c.appendChild(t);
+    if (d.source) { const s = document.createElement("div"); s.className = "dpSrc"; s.textContent = d.source; c.appendChild(s); }
+    const f = document.createElement("div"); f.className = "dpFoot";
+    const b = document.createElement("button");
+    const on = favSet.has(d.id);
+    b.className = "dpFav" + (on ? " on" : "");
+    b.textContent = on ? "♥" : "♡";
+    b.setAttribute("aria-label", "Favourite");
+    b.addEventListener("click", () => toggleFav(d.id, !on));
+    f.appendChild(b); c.appendChild(f);
+    box.appendChild(c);
+  });
+}
+
+async function toggleFav(id, val) {
+  if (!uid) return;
+  if (val) favSet.add(id); else favSet.delete(id);
+  render();
+  try { await addDoc(ref, { isDuaFav: true, duaId: id, fav: val, senderId: uid, at: serverTimestamp() }); }
+  catch (e) { console.error("Fav error:", e); }
+}
+
+$("dpTabAll").onclick = () => { tab = "all"; $("dpTabAll").classList.add("on"); $("dpTabFav").classList.remove("on"); render(); };
+$("dpTabFav").onclick = () => { tab = "fav"; $("dpTabFav").classList.add("on"); $("dpTabAll").classList.remove("on"); render(); };
+
+/* the door */
+$("dpDoor").onclick = () => {
+  $("duaPage").style.display = "none";
+  if (unlocked) { document.title = OLD_TITLE; }
+  else { $("lockScreen").style.display = "flex"; }
+};
+
+/* detect unlock (old code shows #chatApp) without touching old code */
+const chat = $("chatApp");
+new MutationObserver(() => {
+  if (chat.style.display === "flex" && !unlocked) {
+    unlocked = true;
+    $("duaPage").style.display = "none";
+    document.title = OLD_TITLE;
+    const lockBtn = document.querySelector(".chatHeader .lockBtn");
+    const b = document.createElement("button");
+    b.className = "lockBtn duaBtn"; b.textContent = "🤲 Duas";
+    b.onclick = () => openDuaPage();
+    lockBtn.parentNode.insertBefore(b, lockBtn);
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "display:flex;align-items:center";
+    lockBtn.parentNode.insertBefore(wrap, b); wrap.appendChild(b); wrap.appendChild(lockBtn);
+  }
+}).observe(chat, { attributes: true, attributeFilter: ["style"] });
+
+function openDuaPage() {
+  document.title = "Daily Duas 🤲";
+  $("dpDoor").textContent = "💗 Back";
+  $("dpAdd").style.display = "block";
+  $("duaPage").style.display = "flex";
+}
+
+/* add dua (only after unlocking) */
+$("dpAdd").onclick = () => { if (unlocked) $("dpEditor").style.display = "flex"; };
+$("dpCancel").onclick = () => { $("dpEditor").style.display = "none"; };
+$("dpSave").onclick = async () => {
+  if (!unlocked || !uid) return;
+  const text = $("dpBody").value.trim();
+  if (!text) { alert("Write the dua text first 🤲"); return; }
+  const btn = $("dpSave"); btn.disabled = true;
+  try {
+    await addDoc(ref, { isDua: true, title: $("dpTitle").value.trim(), text: text, source: $("dpSource").value.trim(), senderId: uid, savedAt: serverTimestamp() });
+    $("dpTitle").value = ""; $("dpBody").value = ""; $("dpSource").value = "";
+    $("dpEditor").style.display = "none";
+  } catch (e) { console.error("Dua save error:", e); alert("Couldn’t save the dua. Please try again."); }
+  finally { btn.disabled = false; }
+};
+
+render();
+</script>
+<!-- ===== END DUA PAGE ADD-ON ===== -->
 </body>
 </html>
