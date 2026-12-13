@@ -322,7 +322,7 @@ button{touch-action:manipulation}
 
 /* phone par input zoom na ho (iPhone 16px se chhota text dekh kar zoom karta hai) */
 @media (hover:none) and (pointer:coarse){
-  .chatInput input,.epSearch,.noteInput,.dfIn,.qEdBox textarea,#csText{font-size:16px}
+  .chatInput input,.epSearch,.noteInput,.dfIn,.qEdBox textarea,#csText,#searchInput{font-size:16px}
 }
 
 /* menus screen se bahar na jayen */
@@ -348,6 +348,17 @@ button{touch-action:manipulation}
   #chatApp{max-width:820px;border-left:1px solid rgba(255,140,200,.15);border-right:1px solid rgba(255,140,200,.15)}
   .message{max-width:70%}
 }
+
+/* SMALL REPLY QUOTE + SEARCH */
+.message .quote{padding:3px 8px;margin-bottom:5px;border-radius:7px;max-width:210px;border-left-width:2px}
+.message .quote b{font-size:9.5px}
+.message .quote span{font-size:11px;line-height:1.3;opacity:.75}
+.srchBtn{background:#2a1839;color:#e8cce3;padding:9px 12px;border-radius:10px;font-size:12px;min-height:38px;display:flex;align-items:center;justify-content:center}
+#searchBar{display:none;align-items:center;gap:6px;padding:8px 12px;background:rgba(20,10,35,.92);border-bottom:1px solid rgba(255,140,200,.25)}
+#searchInput{flex:1;min-width:0;text-align:left;letter-spacing:0;font-size:13px;padding:9px 14px;border-radius:20px}
+#searchCount{font-size:11px;color:#ffd0e8;min-width:38px;text-align:center}
+#searchBar button{background:#2a1839;color:#fff;width:32px;height:32px;border-radius:50%;padding:0;font-size:12px;flex:none}
+.message.match:not(.flash){box-shadow:0 0 0 1.5px rgba(255,214,240,.7)}
 </style>
 </head>
 <body>
@@ -404,7 +415,15 @@ button{touch-action:manipulation}
         <small><i class="dot" id="presenceDot"></i><span id="presenceText">Private &amp; Verified</span></small>
       </div>
     </div>
-    <div class="hdrBtns"><button class="lockBtn" onclick="lockAgain()">🔒 Lock</button></div>
+    <div class="hdrBtns"><button class="srchBtn" onclick="toggleSearch()" aria-label="Search messages"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button class="lockBtn" onclick="lockAgain()">🔒 Lock</button></div>
+  </div>
+
+  <div id="searchBar">
+    <input type="text" id="searchInput" placeholder="Search messages…" autocomplete="off">
+    <span id="searchCount"></span>
+    <button onclick="stepSearch(-1)" aria-label="Older match">&#9650;</button>
+    <button onclick="stepSearch(1)" aria-label="Newer match">&#9660;</button>
+    <button onclick="closeSearch()" aria-label="Close search">&#10005;</button>
   </div>
 
   <div id="quoteStrip" onclick="openWall()">
@@ -609,6 +628,7 @@ function unlockApp() {
     document.getElementById("verifiedPopup").style.display = "none";
     document.getElementById("chatApp").style.display = "flex";
     loadDeletes();
+    loadEdits();
     loadMessages();
     loadQuotes();
     loadReactions();
@@ -756,7 +776,7 @@ function loadMessages() {
 
   if (unsubscribeMessages) { unsubscribeMessages(); unsubscribeMessages = null; }
 
-  const q = query(messagesRef, orderBy("createdAt", "desc"), limit(msgLimit));
+  const q = query(messagesRef, orderBy("createdAt", "desc"));
 
   unsubscribeMessages = onSnapshot(q,
     (snapshot) => {
@@ -768,14 +788,6 @@ function loadMessages() {
       welcome.className = "welcome";
       welcome.innerHTML = "💞 Our little love world 💞<br>Every word here is only for us";
       chatArea.appendChild(welcome);
-
-      if (snapshot.size >= msgLimit) {
-        const more = document.createElement("button");
-        more.className = "loadOlder";
-        more.textContent = "Load older messages";
-        more.addEventListener("click", () => { msgLimit += 80; loadingOlder = true; loadMessages(); });
-        chatArea.appendChild(more);
-      }
 
       if (snapshot.empty) {
         const empty = document.createElement("div");
@@ -791,7 +803,8 @@ function loadMessages() {
         const msg = doc.data({ serverTimestamps: "estimate" });
         const id = doc.id;
         if (isGone(id, msg.senderId)) return;
-        messageCache[id] = { text: msg.text || "", senderId: msg.senderId };
+        const shown = editedText(id, msg.senderId, msg.text || "");
+        messageCache[id] = { text: shown, senderId: msg.senderId };
 
         /* ---- date separator ---- */
         let when = null;
@@ -820,7 +833,7 @@ function loadMessages() {
           const qn = document.createElement("b");
           qn.textContent = senderName(msg.replyTo.senderId);
           const qt = document.createElement("span");
-          qt.textContent = msg.replyTo.text || "";
+          { const rt = editedText(msg.replyTo.id, msg.replyTo.senderId, msg.replyTo.text || "").replace(/\s+/g, " "); qt.textContent = rt.length > 50 ? rt.slice(0, 50) + "…" : rt; }
           quote.appendChild(qn);
           quote.appendChild(qt);
           quote.addEventListener("click", () => jumpTo(msg.replyTo.id));
@@ -829,7 +842,7 @@ function loadMessages() {
 
         const text = document.createElement("span");
         text.className = "messageText";
-        linkify(text, msg.text || "");
+        linkify(text, shown);
 
         const time = document.createElement("span");
         time.className = "time";
@@ -837,6 +850,7 @@ function loadMessages() {
           ? when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
           : (msg.time || "");
         if (doc.metadata.hasPendingWrites) { time.textContent = "sending…"; div.classList.add("pending"); }
+        else if (isEdited(id, msg.senderId)) time.textContent += " · edited";
 
         div.appendChild(text);
         div.appendChild(time);
@@ -894,6 +908,7 @@ function loadMessages() {
       });
 
       renderReactions();
+      applySearch(true);
       if (loadingOlder) { chatArea.scrollTop = prevTop + (chatArea.scrollHeight - prevH); loadingOlder = false; }
       else if (!firstRenderDone || wasNearBottom || forceBottom) { chatArea.scrollTop = chatArea.scrollHeight; }
       else { chatArea.scrollTop = prevTop; }
@@ -1374,6 +1389,13 @@ function openReactMenu(id, el) {
   sel.addEventListener("click", (e) => { e.stopPropagation(); closeReactMenu(); openCopySheet((messageCache[id] && messageCache[id].text) || ""); });
   acts.appendChild(rep); acts.appendChild(qr); acts.appendChild(cp); acts.appendChild(sel);
 
+  if (messageCache[id] && currentUser && messageCache[id].senderId === currentUser.uid) {
+    const ed = document.createElement("button");
+    ed.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Edit</span>';
+    ed.addEventListener("click", (e) => { e.stopPropagation(); openEditBox(id, el); });
+    acts.appendChild(ed);
+  }
+
   const del = document.createElement("button");
   del.className = "danger";
   del.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Delete</span>';
@@ -1390,6 +1412,142 @@ document.addEventListener("click", (e) => {
   if (!e.target.closest("#reactMenu")) closeReactMenu();
 });
 document.getElementById("chatArea").addEventListener("scroll", closeReactMenu);
+
+/* =========================================
+   SEARCH MESSAGES
+========================================= */
+let searchQ = "", searchHits = [], searchIdx = -1;
+function updateSearchCount() {
+  const c = document.getElementById("searchCount");
+  c.textContent = !searchQ ? "" : (searchHits.length ? (searchIdx + 1) + "/" + searchHits.length : "0");
+}
+function applySearch(keep) {
+  document.querySelectorAll(".message.match").forEach((e) => e.classList.remove("match"));
+  searchHits = [];
+  if (!searchQ) { searchIdx = -1; updateSearchCount(); return; }
+  document.querySelectorAll(".message").forEach((div) => {
+    const m = messageCache[div.id.slice(4)];
+    if (m && (m.text || "").toLowerCase().indexOf(searchQ) !== -1) { div.classList.add("match"); searchHits.push(div.id.slice(4)); }
+  });
+  if (!searchHits.length) { searchIdx = -1; updateSearchCount(); return; }
+  const fresh = !keep || searchIdx < 0 || searchIdx >= searchHits.length;
+  if (fresh) searchIdx = searchHits.length - 1;
+  updateSearchCount();
+  if (fresh && !keep) jumpTo(searchHits[searchIdx]);
+}
+window.stepSearch = function(d) {
+  if (!searchHits.length) return;
+  searchIdx = (searchIdx + d + searchHits.length) % searchHits.length;
+  updateSearchCount();
+  jumpTo(searchHits[searchIdx]);
+};
+window.toggleSearch = function() {
+  const bar = document.getElementById("searchBar");
+  if (bar.style.display === "flex") { closeSearch(); return; }
+  bar.style.display = "flex";
+  document.getElementById("searchInput").focus();
+};
+window.closeSearch = function() {
+  document.getElementById("searchBar").style.display = "none";
+  document.getElementById("searchInput").value = "";
+  searchQ = "";
+  applySearch(true);
+};
+document.getElementById("searchInput").addEventListener("input", (e) => {
+  searchQ = e.target.value.trim().toLowerCase();
+  searchIdx = -1;
+  applySearch(false);
+});
+document.getElementById("searchInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); stepSearch(e.shiftKey ? 1 : -1); }
+});
+
+/* =========================================
+   EDIT MESSAGES
+   - Sirf apna message edit hota hai. Ek chhota "isEdit" doc banta hai (create-only,
+     createdAt nahi, isliye chat list mein nahi aata). Naya text dono taraf dikhta hai,
+     original message wahi rehta hai. Bubble mein "edited" likha aata hai.
+========================================= */
+let editMap = {};      // msgId -> { senderId: { text, t } }
+let editsStarted = false;
+
+function editedText(id, senderId, orig) {
+  const e = editMap[id] && senderId && editMap[id][senderId];
+  return e ? e.text : orig;
+}
+function isEdited(id, senderId) {
+  return !!(editMap[id] && senderId && editMap[id][senderId]);
+}
+
+function loadEdits() {
+  if (editsStarted) return;
+  editsStarted = true;
+  onSnapshot(query(messagesRef, where("isEdit", "==", true)),
+    (snap) => {
+      const m = {};
+      snap.forEach((d) => {
+        const x = d.data({ serverTimestamps: "estimate" });
+        if (!x.msgId || !x.senderId || typeof x.newText !== "string" || !x.newText) return;
+        const t = x.editedAt && x.editedAt.toMillis ? x.editedAt.toMillis() : Date.now();
+        const cur = m[x.msgId] && m[x.msgId][x.senderId];
+        if (!cur || t >= cur.t) { (m[x.msgId] = m[x.msgId] || {})[x.senderId] = { text: x.newText, t: t }; }
+      });
+      editMap = m;
+      if (unsubscribeMessages) loadMessages();
+    },
+    (err) => console.error("Edit listener error:", err));
+}
+
+async function saveEdit(id, text) {
+  try {
+    const user = await waitForFirebase();
+    (editMap[id] = editMap[id] || {})[user.uid] = { text: text, t: Date.now() };   /* turant dikhe */
+    loadMessages();
+    addDoc(messagesRef, { isEdit: true, msgId: id, newText: text, senderId: user.uid, editedAt: serverTimestamp() })
+      .catch((err) => {
+        console.error("Edit error:", err);
+        alert("Edit save nahi ho saka. Please try again.");
+      });
+  } catch (err) {
+    console.error("Edit error:", err);
+    alert("Edit save nahi ho saka. Please try again.");
+  }
+}
+
+function openEditBox(id, el) {
+  const m = document.getElementById("reactMenu");
+  const cur = (messageCache[id] && messageCache[id].text) || "";
+  m.innerHTML = "";
+  const t = document.createElement("div");
+  t.textContent = "Edit message";
+  t.style.cssText = "font-size:12px;text-align:center;margin-bottom:8px;color:#ffd0e8";
+  const inp = document.createElement("input");
+  inp.type = "text";
+  inp.className = "noteInput";
+  inp.maxLength = 2000;
+  inp.value = cur;
+  inp.autocomplete = "off";
+  const go = () => {
+    const v = inp.value.trim();
+    closeReactMenu();
+    if (v && v !== cur) saveEdit(id, v);
+  };
+  inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); go(); } });
+  const acts = document.createElement("div");
+  acts.className = "rmActs";
+  acts.style.cssText = "border-top:none;margin-top:0;padding-top:0";
+  const ok = document.createElement("button");
+  ok.textContent = "Save";
+  ok.addEventListener("click", (e) => { e.stopPropagation(); go(); });
+  const no = document.createElement("button");
+  no.textContent = "Cancel";
+  no.addEventListener("click", (e) => { e.stopPropagation(); closeReactMenu(); });
+  acts.appendChild(ok); acts.appendChild(no);
+  m.appendChild(t); m.appendChild(inp); m.appendChild(acts);
+  placeMenu(el, true);
+  inp.focus();
+  inp.setSelectionRange(inp.value.length, inp.value.length);
+}
 
 /* =========================================
    DELETE MESSAGES
