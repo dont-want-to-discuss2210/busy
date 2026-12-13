@@ -226,7 +226,8 @@ body:after{opacity:.24;animation:blobB 17s ease-in-out infinite alternate}
 /* EMOJI PICKER + COPY */
 .chatInput{align-items:center}
 .emojiBtn{width:42px;height:42px;flex:none;border-radius:50%;background:#2a1839;color:#ffd0e8;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid rgba(255,140,200,.3)}
-#emojiPanel{display:none;flex-direction:column;height:260px;background:rgba(28,12,46,.98);border-top:1px solid rgba(255,140,200,.3)}
+#emojiPanel{display:none;flex-direction:column;height:300px;background:rgba(28,12,46,.98);border-top:1px solid rgba(255,140,200,.3)}
+.epSearch{text-align:left;letter-spacing:0;font-size:13px;padding:9px 16px;border-radius:20px;margin:8px 8px 2px;width:calc(100% - 16px);flex:none;border:1px solid rgba(255,140,200,.35);background:rgba(20,10,35,.9)}
 .epTabs{display:flex;gap:2px;padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.08);overflow-x:auto;flex:none}
 .epTabs button{background:none;color:#fff;font-size:20px;padding:4px 10px;border-radius:10px;opacity:.55;flex:none}
 .epTabs button.on{opacity:1;background:rgba(255,95,168,.28)}
@@ -237,6 +238,16 @@ body:after{opacity:.24;animation:blobB 17s ease-in-out infinite alternate}
 @media (hover:hover) and (pointer:fine){.message{-webkit-user-select:text;user-select:text}.messageText{cursor:text}}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:55;background:#2a1839;border:1px solid #ff75b8;color:#fff;padding:8px 18px;border-radius:20px;font-size:12px;box-shadow:0 6px 24px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s}
 #toast.show{opacity:1}
+.emo{display:inline}
+#copySheet{display:none;position:fixed;inset:0;z-index:58;background:rgba(8,3,18,.8);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:18px}
+.csBox{width:100%;max-width:400px;background:#1d102b;border:1px solid #ff75b8;border-radius:20px;padding:16px;box-shadow:0 0 40px rgba(255,79,163,.3)}
+.csTitle{font-family:"Dancing Script",cursive,Poppins,sans-serif;font-size:22px;margin-bottom:8px;text-align:center}
+#csText{width:100%;height:130px;resize:none;border-radius:12px;border:1px solid #493653;background:#1c112b;color:#fff;font-family:inherit;font-size:14px;padding:10px;outline:none;-webkit-user-select:text;user-select:text}
+.csBtns{display:flex;gap:8px;margin-top:10px}
+.csBtns button{flex:1;padding:11px;border-radius:12px;background:linear-gradient(135deg,#ff4f9a,#a855f7);color:#fff;font-weight:600;font-size:13px}
+.csBtns .csClose{background:#2a1839;color:#e8cce3}
+.rmActs{flex-wrap:wrap}
+.rmActs button{flex:1 1 30%}
 /* EMOJI IMAGES (same look on every device) */
 img.emoji{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;margin:0 .04em;-webkit-user-drag:none;user-select:none}
 .noemoji{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
@@ -293,6 +304,12 @@ img.emoji{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;m
 .dfBox h3{margin:0 0 12px;font-size:17px}
 .dfIn{font-family:inherit;width:100%;padding:11px 12px;border:1px solid #d9cfba;border-radius:12px;background:#fff;color:#2d2a26;font-size:14px;text-align:left;letter-spacing:0;margin-bottom:8px;outline:none;resize:none}
 .dfIn:focus{border-color:#2f7d5b;box-shadow:none}
+.dcExtra{margin-top:8px;font-size:12px;line-height:1.5;color:#7b7366}
+.dcExtra b{color:#2f7d5b;font-weight:600}
+.dfLabel{font-size:11px;color:#8a8275;margin:2px 0 6px}
+.dfColors{display:flex;gap:10px;margin-bottom:10px}
+.dfColors button{width:28px;height:28px;border-radius:50%;border:3px solid transparent;padding:0}
+.dfColors button.on{border-color:#2d2a26}
 .dfSave{width:100%;padding:12px;border-radius:12px;background:#2f7d5b;color:#fff;font-weight:600;font-size:14px;margin-top:4px}
 .dfCancel{width:100%;background:none;color:#8a8275;font-size:12px;padding:10px}
 @media (prefers-reduced-motion:reduce){.qCard,.bolt,.flashO,.spark,.rise,#quoteWall{animation:none}}
@@ -377,7 +394,7 @@ img.emoji{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;m
     <input type="text" id="messageInput" placeholder="Write something sweet... 💌" autocomplete="off">
     <button class="sendBtn" id="sendButton" onclick="sendMessage()" aria-label="Send"><svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M12 21s-8-5.4-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.6-8 11-8 11z"/></svg></button>
   </div>
-  <div id="emojiPanel"><div class="epTabs" id="epTabs"></div><div class="epGrid" id="epGrid"></div></div>
+  <div id="emojiPanel"><input type="text" class="epSearch" id="epSearch" placeholder="Search emoji… (love, hug, dil, hasna)" autocomplete="off"><div class="epTabs" id="epTabs"></div><div class="epGrid" id="epGrid"></div></div>
 </div>
 
 <!-- QUOTE WALL (only today's two quotes) -->
@@ -437,6 +454,8 @@ img.emoji{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;m
     <textarea class="dfIn" id="dfText" rows="4" maxlength="600" placeholder="Write the dua here"></textarea>
     <textarea class="dfIn" id="dfMeaning" rows="2" maxlength="300" placeholder="Meaning / translation (optional)"></textarea>
     <input class="dfIn" id="dfSource" maxlength="80" placeholder="Source (optional)" autocomplete="off">
+    <div class="dfLabel">Card colour</div>
+    <div class="dfColors" id="dfColors"></div>
     <button class="dfSave" onclick="saveDua()">Save dua</button>
     <button class="dfCancel" onclick="closeDuaForm()">Cancel</button>
   </div>
@@ -451,6 +470,14 @@ img.emoji{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;m
       <button onclick="pickMyRole('mrs')">💞 I am Mrs Pagal</button>
     </div>
     <button class="qCancel" onclick="pickMyRole('')">Skip for now</button>
+  </div>
+</div>
+
+<div id="copySheet">
+  <div class="csBox">
+    <div class="csTitle">Select &amp; copy</div>
+    <textarea id="csText" readonly></textarea>
+    <div class="csBtns"><button onclick="copyFromSheet()">Copy</button><button class="csClose" onclick="closeCopySheet()">Close</button></div>
   </div>
 </div>
 
@@ -1220,6 +1247,20 @@ function showToast(msg) {
   showToast.t = setTimeout(() => el.classList.remove("show"), 1700);
 }
 
+function openCopySheet(t) {
+  const ta = document.getElementById("csText");
+  ta.value = t;
+  document.getElementById("copySheet").style.display = "flex";
+  setTimeout(() => { ta.focus(); ta.select(); ta.setSelectionRange(0, t.length); }, 60);
+}
+window.closeCopySheet = function() { document.getElementById("copySheet").style.display = "none"; };
+window.copyFromSheet = function() {
+  const ta = document.getElementById("csText");
+  const part = ta.value.substring(ta.selectionStart, ta.selectionEnd);
+  closeCopySheet();
+  copyText(part || ta.value);
+};
+
 function copyText(t) {
   const fallback = () => {
     const ta = document.createElement("textarea");
@@ -1232,7 +1273,7 @@ function copyText(t) {
     let ok = false;
     try { ok = document.execCommand("copy"); } catch (e) {}
     ta.remove();
-    showToast(ok ? "Copied ✓" : "Couldn’t copy on this browser");
+    if (ok) showToast("Copied ✓"); else openCopySheet(t);
   };
   if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
     navigator.clipboard.writeText(t).then(() => showToast("Copied ✓")).catch(fallback);
@@ -1321,7 +1362,10 @@ function openReactMenu(id, el) {
   const cp = document.createElement("button");
   cp.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copy</span>';
   cp.addEventListener("click", (e) => { e.stopPropagation(); closeReactMenu(); copyText((messageCache[id] && messageCache[id].text) || ""); });
-  acts.appendChild(rep); acts.appendChild(qr); acts.appendChild(cp);
+  const sel = document.createElement("button");
+  sel.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h13"/></svg><span>Select text</span>';
+  sel.addEventListener("click", (e) => { e.stopPropagation(); closeReactMenu(); openCopySheet((messageCache[id] && messageCache[id].text) || ""); });
+  acts.appendChild(rep); acts.appendChild(qr); acts.appendChild(cp); acts.appendChild(sel);
 
   m.appendChild(row);
   m.appendChild(acts);
@@ -1356,7 +1400,37 @@ function emojiParentOk(t) {
   const p = t.parentNode;
   if (!p || p.nodeType !== 1) return false;
   if (/^(SCRIPT|STYLE|TEXTAREA|INPUT|NOSCRIPT)$/.test(p.tagName)) return false;
-  return !p.closest(".noemoji");
+  return !p.closest(".noemoji, .emo");
+}
+
+/* Emoji stay as normal text until a picture of them has really loaded,
+   so nothing ever disappears on slow or blocked networks. */
+const emojiCache = {};
+const EMOJI_SRCS = [
+  (c) => "https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/" + c + ".svg",
+  (c) => "https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/svg/" + c + ".svg"
+];
+function loadEmojiImg(code, cb) {
+  const st = emojiCache[code];
+  if (st && st.url) { cb(st.url); return; }
+  if (st && st.failed) { cb(null); return; }
+  if (st && st.waiting) { st.waiting.push(cb); return; }
+  const rec = emojiCache[code] = { waiting: [cb] };
+  let i = 0;
+  const done = (url) => {
+    if (url) rec.url = url; else rec.failed = true;
+    const w = rec.waiting; rec.waiting = null;
+    w.forEach((f) => f(url));
+  };
+  const tryNext = () => {
+    if (i >= EMOJI_SRCS.length) { done(null); return; }
+    const url = EMOJI_SRCS[i++](code);
+    const im = new Image();
+    im.onload = () => done(url);
+    im.onerror = tryNext;
+    im.src = url;
+  };
+  tryNext();
 }
 
 function convertTextNode(n) {
@@ -1369,19 +1443,22 @@ function convertTextNode(n) {
   let last = 0, m;
   while ((m = EMOJI_RE.exec(t)) !== null) {
     if (m.index > last) frag.appendChild(document.createTextNode(t.slice(last, m.index)));
-    const img = document.createElement("img");
-    img.className = "emoji";
-    img.alt = m[0];
-    img.draggable = false;
-    img.src = "https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/" + emojiCode(m[0]) + ".svg";
-    img.onerror = function() {
-      const sp = document.createElement("span");
-      sp.className = "noemoji";
-      sp.textContent = this.alt;
-      this.replaceWith(sp);
-    };
-    frag.appendChild(img);
-    last = m.index + m[0].length;
+    const sp = document.createElement("span");
+    sp.className = "emo";
+    sp.textContent = m[0];
+    const ch = m[0];
+    loadEmojiImg(emojiCode(ch), (url) => {
+      if (!url) return;
+      const img = document.createElement("img");
+      img.className = "emoji";
+      img.alt = ch;
+      img.draggable = false;
+      img.src = url;
+      sp.textContent = "";
+      sp.appendChild(img);
+    });
+    frag.appendChild(sp);
+    last = m.index + ch.length;
   }
   if (last < t.length) frag.appendChild(document.createTextNode(t.slice(last)));
   n.parentNode.replaceChild(frag, n);
@@ -1417,6 +1494,11 @@ function nativeEmojiOk() {
 }
 
 if (EMOJI_RE && !nativeEmojiOk()) {
+  /* this device has no colour emoji font: also fetch one as a backup (only on such devices) */
+  const lk = document.createElement("link");
+  lk.rel = "stylesheet";
+  lk.href = "https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap";
+  document.head.appendChild(lk);
   new MutationObserver((muts) => {
     muts.forEach((m) => {
       m.addedNodes.forEach(convertNode);
@@ -1449,6 +1531,40 @@ let localFavs = new Set();
 try { localFavs = new Set(JSON.parse(localStorage.getItem("mrPagalDuaFavs") || "[]")); } catch (e) {}
 function saveLocalFavs() { try { localStorage.setItem("mrPagalDuaFavs", JSON.stringify(Array.from(localFavs))); } catch (e) {} }
 
+const DUA_INTERNAL = ["isDua", "isDuaFav", "senderId", "savedAt", "createdAt", "updatedAt", "deviceId", "time", "uid", "id", "fav", "duaId", "histId"];
+function pickStr(x, keys, used) {
+  for (let i = 0; i < keys.length; i++) {
+    const v = x[keys[i]];
+    if (typeof v === "string" && v.trim()) { used[keys[i]] = 1; return v.trim(); }
+  }
+  return "";
+}
+/* Reads a saved dua whatever names its fields have (title/text/meaning/source or
+   arabic/translation/reference...). Any other text field is shown too, nothing is hidden. */
+function parseDua(id, x) {
+  const used = {};
+  const text = pickStr(x, ["text", "arabic", "dua", "ar", "duaText", "arabicText", "body", "content"], used);
+  if (!text) return null;
+  const title = pickStr(x, ["title", "name", "heading", "label"], used);
+  const meaning = pickStr(x, ["meaning", "translation", "tarjuma", "tarjumah", "urdu", "english", "trans", "translate", "translated"], used);
+  const source = pickStr(x, ["source", "reference", "ref", "hawala", "book", "from"], used);
+  const color = pickStr(x, ["color", "colour", "bg", "bgColor", "background", "accent", "theme", "cardColor"], used);
+  const extras = [];
+  Object.keys(x).forEach((k) => {
+    if (used[k] || DUA_INTERNAL.indexOf(k) !== -1) return;
+    const v = x[k];
+    if (typeof v === "string" && v.trim()) extras.push({ k: k, v: v.trim() });
+  });
+  return { id: id, title: title, text: text, meaning: meaning, source: source, color: color, extras: extras, when: tsToDate(x.savedAt || x.createdAt) };
+}
+
+function paintDuaColor(card, av, c) {
+  if (!(window.CSS && CSS.supports && CSS.supports("color", c))) return;
+  card.style.borderTop = "4px solid " + c;
+  av.style.background = c;
+  if (/^#[0-9a-f]{6}$/i.test(c)) card.style.background = "linear-gradient(180deg," + c + "22,#fffdf8 55%)";
+}
+
 function startDuas() {
   if (duaStarted) return;
   duaStarted = true;
@@ -1457,7 +1573,8 @@ function startDuas() {
       userDuas = [];
       snap.forEach((d) => {
         const x = d.data({ serverTimestamps: "estimate" });
-        if (x.text) userDuas.push({ id: d.id, title: x.title || "", text: String(x.text), meaning: x.meaning || "", source: x.source || "", when: tsToDate(x.savedAt) });
+        const dd = parseDua(d.id, x);
+        if (dd) userDuas.push(dd);
       });
       userDuas.sort((a, b) => (b.when || 0) - (a.when || 0));
       renderDuas();
@@ -1533,6 +1650,16 @@ function renderDuas() {
       mn.className = "dcMeaning"; mn.textContent = d.meaning;
       body.appendChild(mn);
     }
+    (d.extras || []).forEach((e) => {
+      const ex = document.createElement("div");
+      ex.className = "dcExtra";
+      const lb = document.createElement("b");
+      lb.textContent = e.k + ":";
+      const vv = document.createElement("span");
+      vv.textContent = " " + e.v;
+      ex.appendChild(lb); ex.appendChild(vv);
+      body.appendChild(ex);
+    });
 
     const foot = document.createElement("div");
     foot.className = "dcFoot";
@@ -1548,6 +1675,7 @@ function renderDuas() {
     foot.appendChild(fb); foot.appendChild(cb);
 
     card.appendChild(head); card.appendChild(body); card.appendChild(foot);
+    if (d.color) paintDuaColor(card, av, d.color);
     feed.appendChild(card);
   });
 }
@@ -1578,7 +1706,20 @@ window.backToChat = function() {
   document.title = "Mr Pagal & Mrs Pagal World 💗";
 };
 
+let duaColor = "#2f7d5b";
+function buildDuaColors() {
+  const box = document.getElementById("dfColors");
+  box.innerHTML = "";
+  ["#2f7d5b", "#d9467a", "#c8962e", "#3b82c4", "#8b5cf6", "#0f9d9a"].forEach((c) => {
+    const b = document.createElement("button");
+    b.style.background = c;
+    if (c === duaColor) b.className = "on";
+    b.addEventListener("click", () => { duaColor = c; buildDuaColors(); });
+    box.appendChild(b);
+  });
+}
 window.openDuaForm = function() {
+  buildDuaColors();
   if (!unlocked) return;
   ["dfTitle", "dfText", "dfMeaning", "dfSource"].forEach((i) => { document.getElementById(i).value = ""; });
   document.getElementById("duaForm").style.display = "flex";
@@ -1593,7 +1734,7 @@ window.saveDua = async function() {
     const user = await waitForFirebase();
     await addDoc(messagesRef, {
       isDua: true, title: val("dfTitle").slice(0, 60), text: text,
-      meaning: val("dfMeaning").slice(0, 300), source: val("dfSource").slice(0, 80),
+      meaning: val("dfMeaning").slice(0, 300), source: val("dfSource").slice(0, 80), color: duaColor,
       senderId: user.uid, savedAt: serverTimestamp()
     });
     closeDuaForm();
@@ -1747,7 +1888,7 @@ const EMOJI_SETS = [
   ["🍫", "Treats", "🍫 🍰 🎂 🧁 🍩 🍪 🍦 🍓 🍒 🍑 🍉 🍇 🍎 🍌 🥂 🍷 ☕ 🍕 🍔 🍟 🌮 🍜 🍣 🍿 🧋 🍬 🍭 🥐"],
   ["🎉", "Fun", "🎉 🎊 🎁 🎈 🎀 🎶 🎵 🎤 🎧 🎬 📸 💎 👑 💄 👗 👠 🌃 🏠 ✈️ 🚗 🌍 📖 💭 💬 💤 💯 ✅ ❌ ❓ ❗ ⏰ 📱 💻 🎮 ⚽ 🏆"]
 ];
-let epBuilt = false, epTab = 0;
+let epBuilt = false, epTab = 0, epQuery = "";
 
 function recentEmoji() { try { return JSON.parse(localStorage.getItem("mrPagalRecentEmoji") || "[]"); } catch (e) { return []; } }
 function saveRecent(em) {
@@ -1766,14 +1907,195 @@ function insertEmoji(em) {
   saveRecent(em);
 }
 
+const EMOJI_KW_RAW = `❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎|heart dil love pyaar mohabbat ishq
+💖 💗 💓 💞 💕 💘 💝 💟 ❣️|heart dil love pyaar sparkle romantic
+💔|broken heart dil toota sad judai
+😍|heart eyes love dil pyaar crush
+🥰|love hearts smiling cute pyaar
+😘 😗 😙 😚|kiss pappi chumma love muah
+😻|cat love heart eyes
+💋|kiss lips pappi chumma
+💌|love letter mail message khat
+💍|ring shaadi wedding engagement angoothi
+💐 🌹 🌷 🌸 🌺 🌻 🌼|flower phool bouquet gulab rose
+🥀|wilted flower sad rose
+💑 💏|couple love kiss jora romantic
+💒|wedding shaadi church
+🤗|hug gale lagana embrace jhappi
+🥺|please pleading cute beg sad
+😊 ☺️|smile blush happy muskurana khush
+😇|angel innocent halo
+🦋|butterfly titli
+✨ 🌟 💫 ⭐|star sparkle chamak tara shine
+🌙|moon chand night raat
+🔥|fire hot aag lit
+🎀|ribbon bow gift
+🍫|chocolate sweet
+🧸|teddy bear toy
+🕊️|dove peace kabootar
+😀 😃 😄 😁|smile grin happy muskurana khush
+😆 😅|laugh sweat haha
+😂 🤣|laugh cry funny hasna lol haha
+🥲|smile tear happy sad
+🙂 🙃|smile calm upside down
+😉|wink aankh
+😌|relieved calm sukoon
+😋 😛 😜 🤪 😝|tongue yummy silly cheeky funny
+🤑|money rich paisa
+🤭|giggle oops hand mouth
+🤫|shh quiet secret chup
+🤔|thinking sochna hmm
+🤐|zip lips quiet chup
+😐 😑 😶|neutral straight face blank
+😏|smirk naughty
+😒|unamused annoyed
+🙄|eye roll
+😬|grimace awkward
+😴 😪 💤|sleep neend sleepy tired
+😔 😞 😟 🙁 ☹️ 😕|sad udaas upset
+🤤|drool hungry
+😷 🤒 🤕|sick ill bimar mask fever
+🥵|hot garmi
+🥶|cold sardi freezing
+🥴 😵|dizzy woozy
+🤯|mind blown shock
+🤠|cowboy
+🥳|party celebrate birthday mubarak
+😎|cool sunglasses
+🤓 🧐|nerd glasses study
+😮 😯 😲|surprised wow shock hairan
+😳|flushed shy sharmana embarrassed
+😦 😧 😨 😰|worried scared fear dar
+😥 😓|sad sweat relief
+😢 😭|cry tears rona ro
+😱|scream shock fear
+😖 😣|frustrated confused
+😩 😫|tired weary
+🥱|yawn sleepy
+😤|angry steam huff
+😡 😠 🤬|angry gussa mad rage
+😈 👿|devil evil naughty
+💀|skull dead
+🤡|clown
+👻|ghost
+👽|alien
+🤖|robot
+👍|thumbs up like ok theek good
+👎|thumbs down dislike bad
+👌|ok perfect
+✌️|peace victory
+🤞|fingers crossed luck dua
+🤟 🤘|rock love you
+🤙|call me
+👈 👉 👆 👇 ☝️|point finger
+✋ 🤚 🖐️ 🖖 👋|hand wave hi bye
+🤝|handshake deal
+🙏|pray dua please thanks shukriya
+✍️|write likhna
+💪|strong muscle taqat
+👏|clap taali
+🙌 👐 🤲|hands praise dua
+🤳|selfie
+💅|nails
+👀|eyes dekhna look
+👅|tongue
+👄|lips mouth
+🙈 🙉 🙊|monkey shy
+🤷 🤦 🙋 🙇|person shrug facepalm raise bow
+🌿 🍀 🍁 🍂 🌴 🌵 🌲|leaf plant tree green patta
+🌈|rainbow
+☀️|sun dhoop day
+⚡|lightning bijli
+❄️|snow cold
+☁️|cloud badal
+🌊|wave sea water
+🐝 🐞|bee bug insect
+🐱|cat billi
+🐶|dog kutta
+🐰|rabbit
+🐻 🐼 🐨|bear panda koala
+🦊|fox
+🦄|unicorn
+🐢|turtle
+🐬|dolphin
+🦢|swan
+🦚|peacock mor
+🍰 🎂 🧁|cake birthday sweet
+🍩 🍪|donut cookie sweet
+🍦|ice cream
+🍓 🍒 🍑 🍉 🍇 🍎 🍌|fruit strawberry cherry
+🥂 🍷|drink toast cheers
+☕|coffee tea chai
+🍕 🍔 🍟 🌮 🍜 🍣 🥐|food khana pizza burger
+🍿|popcorn movie
+🧋|bubble tea drink
+🍬 🍭|candy sweet toffee
+🎉 🎊|party celebrate congratulations mubarak
+🎁|gift tohfa present
+🎈|balloon
+🎶 🎵 🎤 🎧|music song gaana
+🎬|movie film
+📸|camera photo
+💎|diamond gem
+👑|crown queen king
+💄|lipstick makeup
+👗 👠|dress shoes fashion
+🌃|night city
+🏠|home ghar house
+✈️|plane travel flight
+🚗|car drive
+🌍|world earth
+📖|book read
+💭 💬|thought chat message
+💯|hundred perfect
+✅|check done yes
+❌|cross no wrong
+❓ ❗|question exclamation
+⏰|alarm clock time
+📱|phone mobile call
+💻|laptop computer
+🎮|game gaming
+⚽|football soccer
+🏆|trophy winner`;
+let EMOJI_KW = null;
+const normEm = (e) => e.replace(/\uFE0F/g, "");
+function kwMap() {
+  if (EMOJI_KW) return EMOJI_KW;
+  EMOJI_KW = {};
+  EMOJI_KW_RAW.split("\n").forEach((line) => {
+    const i = line.indexOf("|");
+    if (i < 0) return;
+    const words = line.slice(i + 1).trim().toLowerCase();
+    line.slice(0, i).trim().split(" ").forEach((e) => {
+      if (!e) return;
+      const k = normEm(e);
+      EMOJI_KW[k] = (EMOJI_KW[k] ? EMOJI_KW[k] + " " : "") + words;
+    });
+  });
+  return EMOJI_KW;
+}
+function searchEmoji(q) {
+  const toks = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const kw = kwMap();
+  const seen = {}, out = [];
+  EMOJI_SETS.forEach((set) => {
+    set[2].split(" ").forEach((em) => {
+      if (seen[em]) return;
+      const hay = (set[1] + " " + (kw[normEm(em)] || "")).toLowerCase();
+      if (toks.every((t) => hay.indexOf(t) !== -1)) { seen[em] = 1; out.push(em); }
+    });
+  });
+  return out;
+}
+
 function paintEmojiGrid() {
   const grid = document.getElementById("epGrid");
   grid.innerHTML = "";
-  const list = epTab === -1 ? recentEmoji() : EMOJI_SETS[epTab][2].split(" ");
+  const list = epQuery ? searchEmoji(epQuery) : (epTab === -1 ? recentEmoji() : EMOJI_SETS[epTab][2].split(" "));
   if (!list.length) {
     const n = document.createElement("div");
     n.className = "none";
-    n.textContent = "No recent emojis yet 💗";
+    n.textContent = epQuery ? "No emoji found. Try another word 🔍" : "No recent emojis yet 💗";
     grid.appendChild(n);
     return;
   }
@@ -1793,7 +2115,7 @@ function paintEmojiTabs() {
     const b = document.createElement("button");
     b.textContent = label;
     if (epTab === idx) b.className = "on";
-    b.addEventListener("click", () => { epTab = idx; paintEmojiTabs(); paintEmojiGrid(); });
+    b.addEventListener("click", () => { epTab = idx; epQuery = ""; document.getElementById("epSearch").value = ""; paintEmojiTabs(); paintEmojiGrid(); });
     tabs.appendChild(b);
   };
   mk("🕒", -1);
@@ -1814,6 +2136,11 @@ window.toggleEmoji = function() {
   inp.blur();
   setTimeout(() => { const c = document.getElementById("chatArea"); c.scrollTop = c.scrollHeight; }, 60);
 };
+document.getElementById("epSearch").addEventListener("input", (e) => {
+  epQuery = e.target.value.trim();
+  if (!epBuilt) { epBuilt = true; paintEmojiTabs(); }
+  paintEmojiGrid();
+});
 document.getElementById("messageInput").addEventListener("focus", () => {
   document.getElementById("emojiPanel").style.display = "none";
 });
