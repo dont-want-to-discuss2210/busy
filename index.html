@@ -766,7 +766,7 @@ window.sendMessage = async function() {
    LOAD MESSAGES - REAL TIME
 ========================================= */
 let unsubscribeMessages = null;
-let msgLimit = 100000;
+let msgLimit = 500;
 let firstRenderDone = false;
 let loadingOlder = false;
 let forceBottom = false;
@@ -809,7 +809,7 @@ function loadMessages() {
         const more = document.createElement("button");
         more.className = "loadOlder";
         more.textContent = "Load older messages";
-        more.addEventListener("click", () => { msgLimit += 80; loadingOlder = true; loadMessages(); });
+        more.addEventListener("click", () => { msgLimit += 500; loadingOlder = true; loadMessages(); });
         chatArea.appendChild(more);
       }
 
@@ -948,10 +948,11 @@ function loadMessages() {
     },
     (error) => {
       console.error("Firestore listener error:", error);
+      if (msgLimit > 500 && !window.__limRetry) { window.__limRetry = 1; msgLimit = 500; loadMessages(); return; }
       chatArea.innerHTML = "";
       const errorBox = document.createElement("div");
       errorBox.className = "empty";
-      errorBox.innerHTML = "Messages load nahi ho rahe. 💔<br>Firebase Firestore Rules check karo.";
+      errorBox.innerHTML = "Messages load nahi ho rahe. 💔<br>(" + ((error && error.code) || "error") + ") " + ((error && error.code === "resource-exhausted") ? "Aaj ka Firebase free quota khatam ho gaya hai. Ye roz dopahar (Pakistan time 12-1 baje) khud reset hota hai." : "Firebase Firestore Rules check karo.");
       chatArea.appendChild(errorBox);
     }
   );
@@ -1450,7 +1451,7 @@ document.getElementById("chatArea").addEventListener("scroll", function () {
   const c = document.getElementById("chatArea");
   if (c.scrollTop < 150 && hasMoreOlder && !olderBusy && firstRenderDone && msgLimit < 2000) {
     olderBusy = true;
-    msgLimit += 80;
+    msgLimit += 500;
     loadingOlder = true;
     loadMessages();
   }
