@@ -766,7 +766,7 @@ window.sendMessage = async function() {
    LOAD MESSAGES - REAL TIME
 ========================================= */
 let unsubscribeMessages = null;
-let msgLimit = 80;
+let msgLimit = 100000;
 let firstRenderDone = false;
 let loadingOlder = false;
 let forceBottom = false;
@@ -821,6 +821,7 @@ function loadMessages() {
         return;
       }
 
+      const frag = document.createDocumentFragment();
       let lastDateKey = "";
 
       snapshot.docs.slice().reverse().forEach((doc) => {
@@ -841,7 +842,7 @@ function loadMessages() {
             const sep = document.createElement("div");
             sep.className = "dateSep";
             sep.textContent = dateLabel(when);
-            chatArea.appendChild(sep);
+            frag.appendChild(sep);
           }
         }
 
@@ -928,9 +929,10 @@ function loadMessages() {
           swiping = false;
         });
 
-        chatArea.appendChild(div);
+        frag.appendChild(div);
       });
 
+      chatArea.appendChild(frag);
       renderReactions();
       applySearch(true);
       if (!loadingOlder && (!firstRenderDone || wasNearBottom || forceBottom)) { chatArea.scrollTop = chatArea.scrollHeight; }
